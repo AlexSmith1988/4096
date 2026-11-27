@@ -4,6 +4,26 @@
   <meta charset="utf-8">
   <title>4096</title>
 
+  <script>
+    // Apply the theme before the page is painted, to avoid a flash of the wrong
+    // one. The saved choice is written by the toggle in js/theme_manager.js.
+    (function () {
+      var theme;
+      try {
+        theme = localStorage.getItem("4096theme");
+      } catch (error) {
+        // Storage can be blocked (private mode): the system theme is used then
+      }
+
+      if (theme !== "light" && theme !== "dark") {
+        var query = window.matchMedia("(prefers-color-scheme: dark)");
+        theme = query.matches ? "dark" : "light";
+      }
+
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
   <link href="style/main.css" rel="stylesheet" type="text/css">
   <link rel="shortcut icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
@@ -22,7 +42,10 @@
         <div class="best-container">0</div>
       </div>
     </div>
-    <p class="game-intro">Join the numbers and get to the <strong>4096 tile!</strong></p>
+    <div class="above-game">
+      <p class="game-intro">Join the numbers and get to the <strong>4096 tile!</strong></p>
+      <a class="theme-button" href="#">Dark theme</a>
+    </div>
 
     <div class="game-container">
       <div class="game-message">
@@ -100,6 +123,7 @@
   <script src="js/grid.js"></script>
   <script src="js/tile.js"></script>
   <script src="js/local_score_manager.js"></script>
+  <script src="js/theme_manager.js"></script>
   <script src="js/game_manager.js"></script>
   <script src="js/application.js"></script>
 </body>

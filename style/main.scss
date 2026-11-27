@@ -446,8 +446,31 @@ hr {
   @include animation-fill-mode(backwards);
 }
 
+.above-game {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .game-intro {
   margin-bottom: 0;
+}
+
+// A smaller sibling of the buttons shown at the end of a game
+.theme-button {
+  display: inline-block;
+  background: darken($game-container-background, 20%);
+  border-radius: 3px;
+  padding: 0 12px;
+  text-decoration: none;
+  color: $bright-text-color;
+  height: 30px;
+  line-height: 32px;
+  font-size: 14px;
+  margin-left: 10px;
+  min-width: 80px; // Fits both labels, so that toggling does not reflow the intro
+  text-align: center;
+  white-space: nowrap;
 }
 
 .game-explanation {
@@ -513,5 +536,90 @@ hr {
     .lower {
       margin-top: 30px !important;
     }
+  }
+}
+
+// Dark theme. It is only an override layer: <html data-theme="dark"> is set by
+// the inline script in index.html (saved choice, or the system preference).
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-background: #201e1c;
+  --text-color: #d8d0c4;
+  --muted-text-color: #a69d91;
+  --board-background: #3b3733;
+  --cell-background: rgba(238, 228, 218, 0.09);
+  --button-background: #5b5248;
+  --overlay-background: rgba(24, 22, 20, 0.73);
+
+  background: var(--page-background);
+  color: var(--text-color);
+
+  body {
+    background: var(--page-background);
+    color: var(--text-color);
+  }
+
+  a {
+    color: var(--text-color);
+  }
+
+  hr {
+    border-bottom-color: #3f3b37;
+  }
+
+  .score-container, .best-container {
+    background: var(--board-background);
+  }
+
+  .score-container:after, .best-container:after {
+    color: var(--muted-text-color);
+  }
+
+  .score-container .score-addition, .best-container .score-addition {
+    color: rgba(244, 239, 232, 0.9);
+  }
+
+  .game-container {
+    background: var(--board-background);
+  }
+
+  .game-container .game-message {
+    background: var(--overlay-background);
+    color: #f4efe8;
+  }
+
+  .game-container .game-message a,
+  .theme-button {
+    background: var(--button-background);
+    color: $bright-text-color;
+  }
+
+  // The gold wash of the light theme turns olive on the dark board
+  .game-container .game-message.game-won {
+    background: var(--overlay-background);
+    color: $tile-gold-glow-color;
+  }
+
+  .grid-cell {
+    background: var(--cell-background);
+  }
+
+  // Low tiles go dark, so that the bright and glowing high tiles keep the lead.
+  // Only tiles with their own rule are overridden: a bare .tile .tile-inner rule
+  // here would also outrank the colors of the higher tiles.
+  .tile.tile-2 .tile-inner {
+    background: #5a524b;
+  }
+
+  .tile.tile-4 .tile-inner {
+    background: #6e645a;
+  }
+
+  // The super tile is inverted too: light here, dark in the light theme
+  .tile.tile-super .tile-inner {
+    color: #3c3a32;
+    background: $bright-text-color;
+    box-shadow: 0 0 30px 10px rgba($tile-gold-glow-color, 0.6);
   }
 }
