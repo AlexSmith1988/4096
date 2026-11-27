@@ -446,6 +446,43 @@ hr {
   @include animation-fill-mode(backwards);
 }
 
+// A tile removed from a lost board: it stays where it is for a moment, then
+// fades out
+@include keyframes(vanish) {
+  0% {
+    opacity: 1;
+    @include transform(scale(1));
+  }
+
+  100% {
+    opacity: 0;
+    @include transform(scale(0.3));
+  }
+}
+
+// The shake of the board once the tiles of a lost board are shuffled around
+@include keyframes(shake) {
+  0%, 100% {
+    @include transform(translate(0, 0));
+  }
+
+  20%, 60% {
+    @include transform(translate(-6px, 0));
+  }
+
+  40%, 80% {
+    @include transform(translate(6px, 0));
+  }
+}
+
+.tile-vanish .tile-inner {
+  @include animation(vanish 300ms ease-in 400ms both);
+}
+
+.game-container.shaking {
+  @include animation(shake 400ms ease-in-out both);
+}
+
 // A little firework, set off at the target tile before the board is switched
 @include keyframes(firework-fly) {
   0% {

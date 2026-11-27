@@ -520,6 +520,103 @@ hr {
   -moz-animation-fill-mode: backwards;
   animation-fill-mode: backwards; }
 
+@-webkit-keyframes vanish {
+  0% {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    transform: scale(1); }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: scale(0.3);
+    -moz-transform: scale(0.3);
+    transform: scale(0.3); } }
+
+@-moz-keyframes vanish {
+  0% {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    transform: scale(1); }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: scale(0.3);
+    -moz-transform: scale(0.3);
+    transform: scale(0.3); } }
+
+@keyframes vanish {
+  0% {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    transform: scale(1); }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: scale(0.3);
+    -moz-transform: scale(0.3);
+    transform: scale(0.3); } }
+
+@-webkit-keyframes shake {
+  0%, 100% {
+    -webkit-transform: translate(0, 0);
+    -moz-transform: translate(0, 0);
+    transform: translate(0, 0); }
+
+  20%, 60% {
+    -webkit-transform: translate(-6px, 0);
+    -moz-transform: translate(-6px, 0);
+    transform: translate(-6px, 0); }
+
+  40%, 80% {
+    -webkit-transform: translate(6px, 0);
+    -moz-transform: translate(6px, 0);
+    transform: translate(6px, 0); } }
+
+@-moz-keyframes shake {
+  0%, 100% {
+    -webkit-transform: translate(0, 0);
+    -moz-transform: translate(0, 0);
+    transform: translate(0, 0); }
+
+  20%, 60% {
+    -webkit-transform: translate(-6px, 0);
+    -moz-transform: translate(-6px, 0);
+    transform: translate(-6px, 0); }
+
+  40%, 80% {
+    -webkit-transform: translate(6px, 0);
+    -moz-transform: translate(6px, 0);
+    transform: translate(6px, 0); } }
+
+@keyframes shake {
+  0%, 100% {
+    -webkit-transform: translate(0, 0);
+    -moz-transform: translate(0, 0);
+    transform: translate(0, 0); }
+
+  20%, 60% {
+    -webkit-transform: translate(-6px, 0);
+    -moz-transform: translate(-6px, 0);
+    transform: translate(-6px, 0); }
+
+  40%, 80% {
+    -webkit-transform: translate(6px, 0);
+    -moz-transform: translate(6px, 0);
+    transform: translate(6px, 0); } }
+
+.tile-vanish .tile-inner {
+  -webkit-animation: vanish 300ms ease-in 400ms both;
+  -moz-animation: vanish 300ms ease-in 400ms both;
+  animation: vanish 300ms ease-in 400ms both; }
+
+.game-container.shaking {
+  -webkit-animation: shake 400ms ease-in-out both;
+  -moz-animation: shake 400ms ease-in-out both;
+  animation: shake 400ms ease-in-out both; }
+
 @-webkit-keyframes firework-fly {
   0% {
     opacity: 1;

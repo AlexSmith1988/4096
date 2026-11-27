@@ -9,8 +9,8 @@ function GameManager(size, targetTile, tilesToAdd, InputManager, Actuator, Score
   this.tilesToAdd = tilesToAdd;
 
   // Games started so far: a callback can tell it belongs to an older game
-  this.games     = 0;
-  this.switching = false; // Set while the board is being switched
+  this.games = 0;
+  this.busy  = false; // Set while a firework or a shake-up is playing
 
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
@@ -47,7 +47,7 @@ GameManager.prototype.setup = function () {
   this.over        = false;
   this.won         = false;
   this.keepPlaying = false;
-  this.switching   = false;
+  this.busy        = false;
   this.games++;
 
   // Add the initial tiles
@@ -115,8 +115,8 @@ GameManager.prototype.move = function (direction) {
   // 0: up, 1: right, 2:down, 3: left
   var self = this;
 
-  // Don't do anything if the game is over, or the board is being switched
-  if (this.isGameTerminated() || this.switching) return;
+  // Don't do anything if the game is over, or a firework or shake-up is playing
+  if (this.isGameTerminated() || this.busy) return;
 
   var cell, tile;
 
@@ -179,7 +179,8 @@ GameManager.prototype.move = function (direction) {
     
 
     if (!this.movesAvailable()) {
-      this.over = true; // Game over!
+      this.startShakeup(); // No move is left: the board is shaken up instead
+      return;
     }
 
     this.actuate();
@@ -193,13 +194,13 @@ GameManager.prototype.startSwitch = function (tile) {
   var self  = this;
   var games = this.games;
 
-  this.switching = true; // Moves are ignored until the board is switched
+  this.busy = true; // Moves are ignored until the board is switched
   this.actuate();
 
   this.actuator.celebrate(tile, function () {
     if (games !== self.games) return; // The game was restarted meanwhile
 
-    self.switching = false;
+    self.busy = false;
     self.switchBoard();
   });
 };
@@ -230,15 +231,99 @@ GameManager.prototype.switchBoard = function () {
   this.actuate();
 };
 
+// The tiles on the board
+GameManager.prototype.tilesOnBoard = function () {
+  var tiles = [];
+
+  this.grid.eachCell(function (x, y, tile) {
+    if (tile) tiles.push(tile);
+  });
+
+  return tiles;
+};
+
 // The tile values on the board, from the highest to the lowest
 GameManager.prototype.tileValues = function () {
   var values = [];
 
-  this.grid.eachCell(function (x, y, tile) {
-    if (tile && values.indexOf(tile.value) === -1) values.push(tile.value);
+  this.tilesOnBoard().forEach(function (tile) {
+    if (values.indexOf(tile.value) === -1) values.push(tile.value);
   });
 
   return values.sort(function (a, b) { return b - a; });
+};
+
+// No move is left: a random fifth of the tiles is removed, the others are
+// shuffled around the board, and the game goes on.
+GameManager.prototype.startShakeup = function () {
+  var self  = this;
+  var games = this.games;
+
+  this.busy = true; // Moves are ignored until the board is shaken up
+
+  // The board is rendered in the next frame, without the removed tiles.
+  // vanish() then adds them back on top, for their fade-out.
+  this.actuate();
+  this.actuator.vanish(this.removeRandomTiles(0.2), function () {
+    if (games !== self.games) return; // The game was restarted meanwhile
+
+    self.shuffleTiles();
+    self.actuate();
+
+    self.actuator.shake(function () {
+      if (games !== self.games) return;
+
+      self.busy = false;
+    });
+  });
+};
+
+// Removes a random share of the tiles from the board, and returns them
+GameManager.prototype.removeRandomTiles = function (share) {
+  var tiles   = this.shuffle(this.tilesOnBoard());
+  var removed = tiles.slice(0, Math.max(1, Math.round(tiles.length * share)));
+  var self    = this;
+
+  removed.forEach(function (tile) {
+    self.grid.removeTile(tile);
+  });
+
+  return removed;
+};
+
+// Moves the tiles on the board to random cells
+GameManager.prototype.shuffleTiles = function () {
+  var tiles = this.tilesOnBoard();
+  var cells = [];
+  var self  = this;
+
+  // Their saved positions make the actuator slide the tiles to their new cells
+  this.prepareTiles();
+
+  this.grid.eachCell(function (x, y) {
+    cells.push({ x: x, y: y });
+  });
+  this.shuffle(cells);
+
+  tiles.forEach(function (tile) {
+    self.grid.removeTile(tile);
+  });
+  tiles.forEach(function (tile, index) {
+    tile.updatePosition(cells[index]);
+    self.grid.insertTile(tile);
+  });
+};
+
+// Puts the items of the array in a random order
+GameManager.prototype.shuffle = function (items) {
+  for (var i = items.length - 1; i > 0; i--) {
+    var j    = Math.floor(Math.random() * (i + 1));
+    var item = items[i];
+    items[i] = items[j];
+    items[j] = item;
+  }
+
+  return items;
 };
 
 // Get the vector representing the chosen direction

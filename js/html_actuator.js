@@ -3,7 +3,11 @@ function HTMLActuator() {
   this.scoreContainer   = document.querySelector(".score-container");
   this.bestContainer    = document.querySelector(".best-container");
   this.messageContainer = document.querySelector(".game-message");
+  this.gameContainer    = document.querySelector(".game-container");
   this.firework         = new Firework();
+
+  this.vanishDuration = 700; // Milliseconds: a short pause, then the fade-out
+  this.shakeDuration  = 400; // Milliseconds, as long as the board shakes
 
   this.score = 0;
 }
@@ -59,6 +63,7 @@ HTMLActuator.prototype.addTile = function (tile) {
   var classes = ["tile", "tile-" + tile.value, positionClass];
 
   if (tile.value > 2048) classes.push("tile-super");
+  if (tile.vanishing) classes.push("tile-vanish");
 
   this.applyClasses(wrapper, classes);
 
@@ -79,7 +84,7 @@ HTMLActuator.prototype.addTile = function (tile) {
     tile.mergedFrom.forEach(function (merged) {
       self.addTile(merged);
     });
-  } else {
+  } else if (!tile.vanishing) {
     classes.push("tile-new");
     this.applyClasses(wrapper, classes);
   }
@@ -136,6 +141,37 @@ HTMLActuator.prototype.celebrate = function (position, callback) {
 
     self.firework.explode(self.tileContainer.querySelector(selector), callback);
   });
+};
+
+// Shows tiles that are gone from the grid where they were: after a short
+// pause they fade out. The callback runs once they are gone.
+HTMLActuator.prototype.vanish = function (tiles, callback) {
+  var self = this;
+
+  // The board is rendered in the next frame, so the tiles are added after it
+  window.requestAnimationFrame(function () {
+    tiles.forEach(function (tile) {
+      tile.mergedFrom       = null;
+      tile.previousPosition = null;
+      tile.vanishing        = true;
+
+      self.addTile(tile);
+    });
+  });
+
+  window.setTimeout(callback, this.vanishDuration);
+};
+
+// Shakes the board. The callback runs once it is still again.
+HTMLActuator.prototype.shake = function (callback) {
+  var container = this.gameContainer;
+
+  container.classList.add("shaking");
+
+  window.setTimeout(function () {
+    container.classList.remove("shaking");
+    callback();
+  }, this.shakeDuration);
 };
 
 HTMLActuator.prototype.message = function (won) {
