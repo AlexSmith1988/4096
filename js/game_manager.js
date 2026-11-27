@@ -8,6 +8,10 @@ function GameManager(size, targetTile, tilesToAdd, InputManager, Actuator, Score
   this.targetTile = targetTile;
   this.tilesToAdd = tilesToAdd;
 
+  // Games started so far: a callback can tell it belongs to an older game
+  this.games     = 0;
+  this.switching = false; // Set while the board is being switched
+
   this.inputManager.on("move", this.move.bind(this));
   this.inputManager.on("restart", this.restart.bind(this));
   this.inputManager.on("keepPlaying", this.keepPlaying.bind(this));
@@ -43,6 +47,8 @@ GameManager.prototype.setup = function () {
   this.over        = false;
   this.won         = false;
   this.keepPlaying = false;
+  this.switching   = false;
+  this.games++;
 
   // Add the initial tiles
   this.addStartTiles();
@@ -109,13 +115,15 @@ GameManager.prototype.move = function (direction) {
   // 0: up, 1: right, 2:down, 3: left
   var self = this;
 
-  if (this.isGameTerminated()) return; // Don't do anything if the game's over
+  // Don't do anything if the game is over, or the board is being switched
+  if (this.isGameTerminated() || this.switching) return;
 
   var cell, tile;
 
   var vector     = this.getVector(direction);
   var traversals = this.buildTraversals(vector);
   var moved      = false;
+  var reached    = []; // The tiles that reached the target with this move
 
   // Save the current tile positions and remove merger information
   this.prepareTiles();
@@ -145,7 +153,7 @@ GameManager.prototype.move = function (direction) {
           self.score += merged.value;
 
           // The mighty targetTile tile
-          if (merged.value === self.targetTile) self.won = true;
+          if (merged.value === self.targetTile) reached.push(merged);
         } else {
           self.moveTile(tile, positions.farthest);
         }
@@ -158,6 +166,11 @@ GameManager.prototype.move = function (direction) {
   });
 
   if (moved) {
+    if (reached.length) {
+      this.startSwitch(reached[0]);
+      return;
+    }
+
     for (var i = 0; i < this.tilesToAdd; ++i) {
       if (!this.addRandomTile()) {
         break;
@@ -171,6 +184,61 @@ GameManager.prototype.move = function (direction) {
 
     this.actuate();
   }
+};
+
+// The target tile has been reached: a firework goes off, then the board is
+// switched. The move gets no regular new tiles, a single one is rolled once
+// the board is switched.
+GameManager.prototype.startSwitch = function (tile) {
+  var self  = this;
+  var games = this.games;
+
+  this.switching = true; // Moves are ignored until the board is switched
+  this.actuate();
+
+  this.actuator.celebrate(tile, function () {
+    if (games !== self.games) return; // The game was restarted meanwhile
+
+    self.switching = false;
+    self.switchBoard();
+  });
+};
+
+// Switches the board: every tile takes the value of the next lower one on
+// the board, so that the tiles with the lowest value vanish. A single new
+// tile is rolled afterwards.
+GameManager.prototype.switchBoard = function () {
+  var values = this.tileValues();
+  var self   = this;
+
+  this.grid.eachCell(function (x, y, tile) {
+    if (!tile) return;
+
+    var rank = values.indexOf(tile.value);
+
+    if (rank === values.length - 1) {
+      self.grid.removeTile(tile);
+    } else {
+      // Pops in with its new value, instead of sliding from an earlier position
+      tile.value            = values[rank + 1];
+      tile.mergedFrom       = [];
+      tile.previousPosition = null;
+    }
+  });
+
+  this.addRandomTile();
+  this.actuate();
+};
+
+// The tile values on the board, from the highest to the lowest
+GameManager.prototype.tileValues = function () {
+  var values = [];
+
+  this.grid.eachCell(function (x, y, tile) {
+    if (tile && values.indexOf(tile.value) === -1) values.push(tile.value);
+  });
+
+  return values.sort(function (a, b) { return b - a; });
 };
 
 // Get the vector representing the chosen direction

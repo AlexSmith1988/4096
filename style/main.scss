@@ -446,6 +446,61 @@ hr {
   @include animation-fill-mode(backwards);
 }
 
+// A little firework, set off at the target tile before the board is switched
+@include keyframes(firework-fly) {
+  0% {
+    opacity: 1;
+    @include transform(translate(0, 0) scale(1));
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    @include transform(translate(var(--dx), var(--dy)) scale(0.3));
+  }
+}
+
+@include keyframes(firework-flash) {
+  0% {
+    opacity: 0.9;
+    @include transform(scale(1));
+  }
+
+  100% {
+    opacity: 0;
+    @include transform(scale(5));
+  }
+}
+
+.firework {
+  position: absolute;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.firework-particle, .firework-flash {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.firework-particle {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  @include animation(firework-fly 650ms ease-out var(--delay) both);
+}
+
+.firework-flash {
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  background: rgba($tile-gold-glow-color, 0.9);
+  @include animation(firework-flash 400ms ease-out both);
+}
+
 .above-game {
   display: flex;
   align-items: center;

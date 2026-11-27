@@ -3,6 +3,7 @@ function HTMLActuator() {
   this.scoreContainer   = document.querySelector(".score-container");
   this.bestContainer    = document.querySelector(".best-container");
   this.messageContainer = document.querySelector(".game-message");
+  this.firework         = new Firework();
 
   this.score = 0;
 }
@@ -122,6 +123,19 @@ HTMLActuator.prototype.updateScore = function (score) {
 
 HTMLActuator.prototype.updateBestScore = function (bestScore) {
   this.bestContainer.textContent = bestScore;
+};
+
+// Celebrates the tile in the given position with a firework. The callback runs
+// once the firework is over.
+HTMLActuator.prototype.celebrate = function (position, callback) {
+  var self = this;
+
+  // The tile is only rendered in the next frame, so look for it then
+  window.requestAnimationFrame(function () {
+    var selector = ".tile-merged." + self.positionClass(position);
+
+    self.firework.explode(self.tileContainer.querySelector(selector), callback);
+  });
 };
 
 HTMLActuator.prototype.message = function (won) {

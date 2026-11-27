@@ -520,6 +520,119 @@ hr {
   -moz-animation-fill-mode: backwards;
   animation-fill-mode: backwards; }
 
+@-webkit-keyframes firework-fly {
+  0% {
+    opacity: 1;
+    -webkit-transform: translate(0, 0) scale(1);
+    -moz-transform: translate(0, 0) scale(1);
+    transform: translate(0, 0) scale(1); }
+
+  50% {
+    opacity: 1; }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: translate(var(--dx), var(--dy)) scale(0.3);
+    -moz-transform: translate(var(--dx), var(--dy)) scale(0.3);
+    transform: translate(var(--dx), var(--dy)) scale(0.3); } }
+
+@-moz-keyframes firework-fly {
+  0% {
+    opacity: 1;
+    -webkit-transform: translate(0, 0) scale(1);
+    -moz-transform: translate(0, 0) scale(1);
+    transform: translate(0, 0) scale(1); }
+
+  50% {
+    opacity: 1; }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: translate(var(--dx), var(--dy)) scale(0.3);
+    -moz-transform: translate(var(--dx), var(--dy)) scale(0.3);
+    transform: translate(var(--dx), var(--dy)) scale(0.3); } }
+
+@keyframes firework-fly {
+  0% {
+    opacity: 1;
+    -webkit-transform: translate(0, 0) scale(1);
+    -moz-transform: translate(0, 0) scale(1);
+    transform: translate(0, 0) scale(1); }
+
+  50% {
+    opacity: 1; }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: translate(var(--dx), var(--dy)) scale(0.3);
+    -moz-transform: translate(var(--dx), var(--dy)) scale(0.3);
+    transform: translate(var(--dx), var(--dy)) scale(0.3); } }
+
+@-webkit-keyframes firework-flash {
+  0% {
+    opacity: 0.9;
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    transform: scale(1); }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: scale(5);
+    -moz-transform: scale(5);
+    transform: scale(5); } }
+
+@-moz-keyframes firework-flash {
+  0% {
+    opacity: 0.9;
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    transform: scale(1); }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: scale(5);
+    -moz-transform: scale(5);
+    transform: scale(5); } }
+
+@keyframes firework-flash {
+  0% {
+    opacity: 0.9;
+    -webkit-transform: scale(1);
+    -moz-transform: scale(1);
+    transform: scale(1); }
+
+  100% {
+    opacity: 0;
+    -webkit-transform: scale(5);
+    -moz-transform: scale(5);
+    transform: scale(5); } }
+
+.firework {
+  position: absolute;
+  z-index: 50;
+  pointer-events: none; }
+
+.firework-particle, .firework-flash {
+  position: absolute;
+  border-radius: 50%; }
+
+.firework-particle {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  -webkit-animation: firework-fly 650ms ease-out var(--delay) both;
+  -moz-animation: firework-fly 650ms ease-out var(--delay) both;
+  animation: firework-fly 650ms ease-out var(--delay) both; }
+
+.firework-flash {
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  background: rgba(243, 215, 116, 0.9);
+  -webkit-animation: firework-flash 400ms ease-out both;
+  -moz-animation: firework-flash 400ms ease-out both;
+  animation: firework-flash 400ms ease-out both; }
+
 .above-game {
   display: flex;
   align-items: center;
