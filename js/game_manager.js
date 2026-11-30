@@ -205,30 +205,36 @@ GameManager.prototype.startSwitch = function (tile) {
   });
 };
 
-// Switches the board: every tile takes the value of the next lower one on
-// the board, so that the tiles with the lowest value vanish. A single new
-// tile is rolled afterwards.
+// Switches the board: every tile is halved, so that the target tile is a
+// 2048 again. A single new tile is rolled afterwards.
 GameManager.prototype.switchBoard = function () {
-  var values = this.tileValues();
-  var self   = this;
+  this.halveTiles();
+  this.addRandomTile();
+  this.actuate();
 
-  this.grid.eachCell(function (x, y, tile) {
-    if (!tile) return;
+  // The board can still be full and stuck when it held no tile of 2
+  if (!this.movesAvailable()) this.startShakeup();
+};
 
-    var rank = values.indexOf(tile.value);
+// Halves every tile on the board; the halved tiles pop in with their new
+// value. Tiles of 2 vanish instead, there being no tile of 1: they are
+// returned, so that they can be shown fading out.
+GameManager.prototype.halveTiles = function () {
+  var self     = this;
+  var vanished = [];
 
-    if (rank === values.length - 1) {
+  this.tilesOnBoard().forEach(function (tile) {
+    if (tile.value === 2) {
       self.grid.removeTile(tile);
+      vanished.push(tile);
     } else {
-      // Pops in with its new value, instead of sliding from an earlier position
-      tile.value            = values[rank + 1];
+      tile.value            = tile.value / 2;
       tile.mergedFrom       = [];
       tile.previousPosition = null;
     }
   });
 
-  this.addRandomTile();
-  this.actuate();
+  return vanished;
 };
 
 // The tiles on the board
@@ -242,29 +248,19 @@ GameManager.prototype.tilesOnBoard = function () {
   return tiles;
 };
 
-// The tile values on the board, from the highest to the lowest
-GameManager.prototype.tileValues = function () {
-  var values = [];
-
-  this.tilesOnBoard().forEach(function (tile) {
-    if (values.indexOf(tile.value) === -1) values.push(tile.value);
-  });
-
-  return values.sort(function (a, b) { return b - a; });
-};
-
 // No move is left: a random fifth of the tiles is removed, the others are
-// shuffled around the board, and the game goes on.
+// halved and shuffled around the board, and the game goes on.
 GameManager.prototype.startShakeup = function () {
-  var self  = this;
-  var games = this.games;
+  var self    = this;
+  var games   = this.games;
+  var removed = this.removeRandomTiles(0.2).concat(this.halveTiles());
 
   this.busy = true; // Moves are ignored until the board is shaken up
 
   // The board is rendered in the next frame, without the removed tiles.
   // vanish() then adds them back on top, for their fade-out.
   this.actuate();
-  this.actuator.vanish(this.removeRandomTiles(0.2), function () {
+  this.actuator.vanish(removed, function () {
     if (games !== self.games) return; // The game was restarted meanwhile
 
     self.shuffleTiles();
